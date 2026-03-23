@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>出張プログラム モックアップ</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================
+     DQ カラーパレット
+  ===================================================== */
+  :root {
+    --dq-bg:            #0a0f1a;   /* ゲーム背景（暗い紺） */
+    --dq-green:         #1e3d0a;
+    --dq-green-mid:     #2d5016;
+    --dq-green-light:   #3d6b1e;
+    --dq-gold:          #c9a227;
+    --dq-gold-light:    #e8c547;
+    --dq-gold-dim:      #7a6018;
+    --dq-parchment:     #f5e6c8;
+    --dq-parchment-dk:  #e8d4a8;
+    --dq-paper:         #fdf6e3;
+    --dq-brown:         #5c3d1e;
+    --dq-frame:         #3d2b0e;
+    --dq-frame-inner:   rgba(201,162,39,0.45);
+    --dq-text:          #2c1a08;
+    --dq-red:           #8b1a1a;
+    --dq-blue:          #1a3a6b;
+    --dq-shadow:        3px 3px 0 rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DotGothic16', sans-serif;
+    background: var(--dq-bg);
+    /* 星のような小さいドット背景 */
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 28px 16px;
+    gap: 36px;
+    flex-wrap: wrap;
+  }
+
+  /* =====================================================
+     共通: DQウィンドウ枠
+     外枠(dark) → 内枠(gold) の二重ボーダー
+  ===================================================== */
+  .dq-window {
+    border: 3px solid var(--dq-frame);
+    box-shadow: inset 0 0 0 2px var(--dq-frame-inner), var(--dq-shadow);
+  }
+
+  /* =====================================================
+     スマホフレーム
+  ===================================================== */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .phone-label {
+    color: var(--dq-gold-light);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 8px rgba(232,197,71,0.5);
+  }
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: #050810;
+    border-radius: 50px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #1a1a2e,
+      0 0 0 4px #2a2a3a,
+      0 40px 100px rgba(0,0,0,0.85);
+    position: relative;
+    flex-shrink: 0;
+  }
+  /* Dynamic Island 風ノッチ */
+  .phone-notch {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    width: 110px; height: 30px;
+    background: #050810;
+    border-radius: 20px;
+    z-index: 10;
+    box-shadow: 0 0 0 1px #1a1a2e;
+  }
+  .phone-screen {
+    width: 100%; height: 100%;
+    background: var(--dq-parchment);
+    border-radius: 40px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* =====================================================
+     ヘッダー（コンパクト・DQ装飾付き）
+  ===================================================== */
+  .mock-header {
+    background: linear-gradient(180deg, var(--dq-green-light) 0%, var(--dq-green-mid) 100%);
+    padding: 38px 12px 7px;
+    border-bottom: 3px solid var(--dq-frame);
+    /* 内側にゴールドのライン */
+    box-shadow: inset 0 -2px 0 var(--dq-frame-inner);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+  }
+  /* 左右の菱形装飾 */
+  .mock-header::before,
+  .mock-header::after {
+    content: '◆';
+    color: var(--dq-gold);
+    font-size: 0.5rem;
+    position: absolute;
+    bottom: 6px;
+    opacity: 0.7;
+  }
+  .mock-header::before { left: 8px; }
+  .mock-header::after  { right: 8px; }
+
+  .mock-header-title {
+    font-size: 0.68rem;
+    color: var(--dq-gold-light);
+    text-shadow: 1px 1px 0 var(--dq-frame), 0 0 8px rgba(232,197,71,0.3);
+    letter-spacing: 0.03em;
+  }
+  .mock-month-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    color: var(--dq-gold-light);
+  }
+  .mock-month-btn {
+    width: 26px; height: 26px;
+    background: linear-gradient(180deg, var(--dq-gold-light) 0%, var(--dq-gold) 100%);
+    border: 2px solid var(--dq-frame);
+    border-radius: 2px;
+    color: var(--dq-brown);
+    font-family: inherit;
+    font-size: 0.6rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .mock-month-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
+
+  /* =====================================================
+     カレンダー 55%（スクロール完全禁止）
+  ===================================================== */
+  .mock-calendar {
+    flex: 55;
+    min-height: 0;
+    background: var(--dq-paper);
+    background-image: radial-gradient(ellipse at 50% 0%, rgba(201,162,39,0.07) 0%, transparent 70%);
+    border-bottom: 3px solid var(--dq-frame);
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  /* 曜日ヘッダー */
+  .mock-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .mock-weekday {
+    text-align: center;
+    font-size: 0.58rem;
+    color: var(--dq-brown);
+    font-weight: 700;
+    padding: 2px 0;
+    background: var(--dq-parchment-dk);
+    border: 1px solid rgba(61,43,14,0.3);
+    border-radius: 1px;
+    letter-spacing: -0.02em;
+  }
+
+  /* グリッド: 5行×7列 均等分割 */
+  .mock-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 2px;
+    flex: 1;
+    min-height: 0;
+  }
+  .mock-cell {
+    background: var(--dq-parchment);
+    border: 2px solid var(--dq-frame);
+    /* DQウィンドウの内側ゴールドライン */
+    box-shadow: inset 0 0 0 1px rgba(201,162,39,0.2);
+    border-radius: 1px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    color: var(--dq-text);
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 0; min-height: 0;
+    overflow: hidden;
+    transition: background 0.1s, transform 0.1s;
+    position: relative;
+  }
+  .mock-cell:active { transform: scale(0.94); }
+  /* 地域セット済みセル */
+  .mock-cell.has-tag {
+    border-width: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25), 2px 2px 0 rgba(0,0,0,0.3);
+  }
+  .mock-cell.has-tag .cell-num {
+    font-size: 0.44rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1;
+    text-shadow: none;
+  }
+  .mock-cell.has-tag .cell-tag {
+    font-size: 0.54rem;
+    color: #fff;
+    line-height: 1.1;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+    margin-top: 1px;
+  }
+  .mock-cell.empty { background: transparent; border-color: transparent; box-shadow: none; }
+  .mock-cell.sun   { color: #a93226; }
+  .mock-cell.sat   { color: #1f618d; }
+  /* 今日ハイライト */
+  .mock-cell.today {
+    background: var(--dq-gold);
+    border-color: var(--dq-frame);
+    color: var(--dq-brown);
+  }
+
+  /* =====================================================
+     コントロールパネル 45%
+     3層: タブバー / コンテンツ(flex:1) / アクションバー
+  ===================================================== */
+  .mock-control {
+    flex: 45;
+    min-height: 0;
+    background: var(--dq-parchment-dk);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 6px; /* ホームバー */
+  }
+
+  /* タブバー（DQメニュー風） */
+  .mock-tabs {
+    display: flex;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, var(--dq-green-light) 0%, var(--dq-green-mid) 100%);
+    border-bottom: 3px solid var(--dq-frame);
+    box-shadow: inset 0 -2px 0 var(--dq-frame-inner);
+  }
+  .mock-tab {
+    flex: 1;
+    padding: 6px 2px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: rgba(232,197,71,0.4);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    position: relative;
+    letter-spacing: 0.02em;
+  }
+  .mock-tab.active {
+    color: var(--dq-gold-light);
+    border-bottom-color: var(--dq-gold);
+    text-shadow: 0 0 6px rgba(232,197,71,0.4);
+  }
+  /* アクティブタブに▶カーソル */
+  .mock-tab.active::before {
+    content: '▶';
+    font-size: 0.45rem;
+    color: var(--dq-gold-light);
+    margin-right: 3px;
+    display: inline-block;
+  }
+
+  /* タブコンテンツ（内部のみスクロール） */
+  .mock-tab-content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 8px 2px;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+  .mock-tab-content.active { display: flex; }
+
+  /* セクションラベル（DQウィンドウタイトル風） */
+  .mock-section-label {
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: var(--dq-gold-dim);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mock-section-label::before {
+    content: '';
+    display: block;
+    width: 3px; height: 10px;
+    background: var(--dq-gold);
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ---- タブ1: 地域タグ ---- */
+  .mock-tags-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .mock-tag {
+    padding: 7px 2px;
+    border-radius: 2px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.6rem;
+    text-align: center;
+    border: 2px solid rgba(0,0,0,0.3);
+    cursor: grab;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .mock-tag:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.4); }
+
+  .mock-input-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .mock-input {
+    flex: 1;
+    height: 30px;
+    background: var(--dq-paper);
+    border: 2px solid var(--dq-frame);
+    box-shadow: inset 1px 1px 0 rgba(0,0,0,0.1);
+    border-radius: 2px;
+    font-size: 0.58rem;
+    padding: 0 6px;
+    color: var(--dq-text);
+    font-family: inherit;
+  }
+  .mock-add-btn {
+    height: 30px;
+    padding: 0 8px;
+    background: linear-gradient(180deg, var(--dq-gold-light) 0%, var(--dq-gold) 100%);
+    border: 2px solid var(--dq-frame);
+    border-radius: 2px;
+    font-size: 0.56rem;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--dq-brown);
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+  }
+
+  /* ---- タブ2: 配置状態 ---- */
+  /* DQ風 HP/MP バー */
+  .mock-stats-row {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mock-stat-box {
+    flex: 1;
+    background: var(--dq-green-mid);
+    border: 2px solid var(--dq-frame);
+    box-shadow: inset 0 0 0 1px var(--dq-frame-inner), var(--dq-shadow);
+    border-radius: 2px;
+    padding: 5px 6px;
+  }
+  .mock-stat-label {
+    font-size: 0.5rem;
+    color: var(--dq-gold-light);
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .mock-stat-bar-track {
+    height: 8px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 1px;
+    border: 1px solid rgba(0,0,0,0.3);
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+  .mock-stat-bar-fill {
+    height: 100%;
+    border-radius: 1px;
+  }
+  .mock-stat-value {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--dq-gold-light);
+    text-align: right;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+  }
+
+  /* 配置リスト */
+  .mock-placement-list {
+    background: var(--dq-paper);
+    border: 2px solid var(--dq-frame);
+    box-shadow: inset 0 0 0 1px rgba(201,162,39,0.2);
+    border-radius: 2px;
+    padding: 2px 6px;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 36px;
+  }
+  .mock-placement-item {
+    font-size: 0.57rem;
+    padding: 3px 0;
+    border-bottom: 1px dotted rgba(61,43,14,0.2);
+    color: var(--dq-text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mock-placement-item:last-child { border-bottom: none; }
+  /* DQ風リストカーソル */
+  .mock-placement-item::before {
+    content: '▷';
+    font-size: 0.45rem;
+    color: var(--dq-gold-dim);
+    margin-right: 3px;
+    flex-shrink: 0;
+  }
+  .mock-tag-chip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+  }
+  .mock-tag-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+
+  /* =====================================================
+     アクションバー（常時表示・タブ外）
+  ===================================================== */
+  .mock-action-bar {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 5px;
+    padding: 5px 8px 0;
+    background: linear-gradient(180deg, var(--dq-green-light) 0%, var(--dq-green-mid) 100%);
+    border-top: 3px solid var(--dq-frame);
+    box-shadow: inset 0 2px 0 var(--dq-frame-inner);
+  }
+  .mock-action-btn {
+    padding: 8px 4px;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 0.58rem;
+    font-weight: 700;
+    border: 2px solid rgba(0,0,0,0.35);
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+  }
+  .mock-action-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.4); }
+  .mock-btn-reset {
+    background: linear-gradient(180deg, #c0392b 0%, #922b21 100%);
+    color: #ffeaea;
+  }
+  .mock-btn-undo {
+    background: linear-gradient(180deg, #2471a3 0%, #1a5276 100%);
+    color: #d6eaf8;
+  }
+  .mock-btn-pdf {
+    background: linear-gradient(180deg, var(--dq-gold-light) 0%, var(--dq-gold) 100%);
+    color: var(--dq-brown);
+    font-size: 0.6rem;
+  }
+
+  /* =====================================================
+     右側 設計メモパネル（DQウィンドウ風）
+  ===================================================== */
+  .info-panel {
+    max-width: 280px;
+    padding-top: 8px;
+  }
+  .dq-info-window {
+    background: var(--dq-green-mid);
+    border: 3px solid var(--dq-frame);
+    box-shadow: inset 0 0 0 2px var(--dq-frame-inner), 4px 4px 0 rgba(0,0,0,0.5);
+    border-radius: 2px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .dq-info-window h2 {
+    font-size: 0.78rem;
+    color: var(--dq-gold-light);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.6);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--dq-frame-inner);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dq-info-window h3 {
+    font-size: 0.65rem;
+    color: var(--dq-gold);
+    margin: 8px 0 5px;
+    letter-spacing: 0.03em;
+  }
+  /* バー */
+  .dim-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.62rem;
+    font-family: 'DotGothic16', sans-serif;
+    color: var(--dq-gold-light);
+  }
+  .bar-label { width: 96px; flex-shrink: 0; font-size: 0.58rem; }
+  .bar-track {
+    flex: 1;
+    height: 14px;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(0,0,0,0.4);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    font-family: 'DotGothic16', sans-serif;
+  }
+  /* メモテキスト */
+  .dq-note {
+    font-size: 0.62rem;
+    font-family: 'DotGothic16', sans-serif;
+    color: rgba(232,197,71,0.8);
+    line-height: 1.8;
+  }
+  .dq-note b { color: var(--dq-gold-light); }
+  .dq-note .bullet {
+    color: var(--dq-gold);
+    margin-right: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== スマホモックアップ ===================== -->
+<div class="phone-wrap">
+  <div class="phone-label">▼ iOS モックアップ（390×844）▼</div>
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-screen">
+
+      <!-- ヘッダー -->
+      <div class="mock-header">
+        <div class="mock-header-title">🗺️ 出張プログラム視認化ツール</div>
+        <div class="mock-month-nav">
+          <button class="mock-month-btn">◀</button>
+          <span>2026年 4月</span>
+          <button class="mock-month-btn">▶</button>
+        </div>
+      </div>
+
+      <!-- カレンダー 55% -->
+      <div class="mock-calendar">
+        <div class="mock-weekdays">
+          <div class="mock-weekday" style="color:#a93226">日</div>
+          <div class="mock-weekday">月</div>
+          <div class="mock-weekday">火</div>
+          <div class="mock-weekday">水</div>
+          <div class="mock-weekday">木</div>
+          <div class="mock-weekday">金</div>
+          <div class="mock-weekday" style="color:#1f618d">土</div>
+        </div>
+        <div class="mock-grid" id="calGrid"></div>
+      </div>
+
+      <!-- コントロール 45% -->
+      <div class="mock-control">
+
+        <!-- タブバー -->
+        <div class="mock-tabs">
+          <button class="mock-tab active" onclick="switchTab(0)">地域を選ぶ</button>
+          <button class="mock-tab" onclick="switchTab(1)">配置状態</button>
+        </div>
+
+        <!-- タブ1: 地域タグ -->
+        <div class="mock-tab-content active" id="tab0">
+          <div class="mock-section-label">プリセット地域</div>
+          <div class="mock-tags-grid">
+            <div class="mock-tag" style="background:#922b21">東京</div>
+            <div class="mock-tag" style="background:#a04000">大阪</div>
+            <div class="mock-tag" style="background:#1e8449">名古屋</div>
+            <div class="mock-tag" style="background:#1a5276">福岡</div>
+            <div class="mock-tag" style="background:#6c3483">札幌</div>
+            <div class="mock-tag" style="background:#0e6655">仙台</div>
+          </div>
+          <div class="mock-section-label">カスタム地域</div>
+          <div class="mock-input-row">
+            <input class="mock-input" placeholder="地域名（例：横浜）">
+            <button class="mock-add-btn">＋ 追加</button>
+          </div>
+        </div>
+
+        <!-- タブ2: 配置状態 -->
+        <div class="mock-tab-content" id="tab1">
+          <div class="mock-stats-row">
+            <div class="mock-stat-box">
+              <div class="mock-stat-label">配置済み</div>
+              <div class="mock-stat-bar-track">
+                <div class="mock-stat-bar-fill" style="width:27%;background:linear-gradient(90deg,#f39c12,#e8c547);"></div>
+              </div>
+              <div class="mock-stat-value">8 / 30</div>
+            </div>
+            <div class="mock-stat-box">
+              <div class="mock-stat-label">残り日数</div>
+              <div class="mock-stat-bar-track">
+                <div class="mock-stat-bar-fill" style="width:73%;background:linear-gradient(90deg,#2ecc71,#27ae60);"></div>
+              </div>
+              <div class="mock-stat-value">22 日</div>
+            </div>
+          </div>
+          <div class="mock-section-label">配置済み出張地</div>
+          <div class="mock-placement-list">
+            <div class="mock-placement-item">
+              <span>4/1（水）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#922b21"></span>東京</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/3（金）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#a04000"></span>大阪</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/7（火）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#1e8449"></span>名古屋</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/10（金）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#1a5276"></span>福岡</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/14（火）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#922b21"></span>東京</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/17（金）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#a04000"></span>大阪</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/21（火）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#6c3483"></span>札幌</span>
+            </div>
+            <div class="mock-placement-item">
+              <span>4/24（金）</span>
+              <span class="mock-tag-chip"><span class="mock-tag-dot" style="background:#0e6655"></span>仙台</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- アクションバー（常時表示） -->
+        <div class="mock-action-bar">
+          <button class="mock-action-btn mock-btn-reset">🔄 リセット</button>
+          <button class="mock-action-btn mock-btn-undo">↩ 戻す</button>
+          <button class="mock-action-btn mock-btn-pdf">📄 PDFで決定</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 設計メモ ===================== -->
+<div class="info-panel">
+
+  <div class="dq-info-window">
+    <h2>⚔️ 高さの配分</h2>
+    <div style="font-size:0.58rem;color:rgba(232,197,71,0.6);margin-bottom:6px;font-family:'DotGothic16',sans-serif;">
+      iPhone 14 / 844px 基準
+    </div>
+    <div class="dim-bar">
+      <div class="bar-label">ヘッダー</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:9%;background:#2d5016;">9%</div>
+      </div>
+    </div>
+    <div class="dim-bar">
+      <div class="bar-label">カレンダー 55%</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:55%;background:linear-gradient(90deg,#1e8449,#27ae60);">55%</div>
+      </div>
+    </div>
+    <div class="dim-bar">
+      <div class="bar-label">コントロール 45%</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:45%;background:linear-gradient(90deg,#1a5276,#2471a3);">45%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dq-info-window">
+    <h2>🛡️ 構造のポイント</h2>
+    <div class="dq-note">
+      <span class="bullet">▶</span><b>アクションバー常時表示</b><br>
+      　タブの外に固定。どちらの<br>
+      　タブでも3ボタンが消えない<br><br>
+      <span class="bullet">▶</span><b>コントロール 3層構造</b><br>
+      　① タブバー（固定）<br>
+      　② コンテンツ（内部スクロール）<br>
+      　③ アクション（固定）<br><br>
+      <span class="bullet">▶</span><b>カレンダー overflow: hidden</b><br>
+      　ドラッグ中もガタつかない
+    </div>
+  </div>
+
+  <div class="dq-info-window">
+    <h2>🗺️ カレンダー表示の山場</h2>
+    <div class="dq-note">
+      <span class="bullet">▶</span>幅 366px ÷ 7列<br>
+      　＝ セル <b>約 50px 幅</b><br><br>
+      <span class="bullet">▶</span>flex: 55 → 高さ <b>約 420px</b><br>
+      　5行均等 → セル <b>約 72px</b><br><br>
+      <span class="bullet">▶</span>aspect-ratio を外して<br>
+      　grid-template-rows: repeat(5,1fr)<br>
+      　で高さを伸ばすのが確実
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── カレンダー生成（2026年4月 / 1日=水曜=3） ──
+  const tagMap = {
+    1: {name:'東京',  color:'#922b21'},
+    3: {name:'大阪',  color:'#a04000'},
+    7: {name:'名古屋',color:'#1e8449'},
+    10:{name:'福岡',  color:'#1a5276'},
+    11:{name:'今日',  today:true},
+    14:{name:'東京',  color:'#922b21'},
+    17:{name:'大阪',  color:'#a04000'},
+    21:{name:'札幌',  color:'#6c3483'},
+    24:{name:'仙台',  color:'#0e6655'},
+  };
+  const startDay = 3;
+  const grid = document.getElementById('calGrid');
+  let d = 1;
+  for (let i = 0; i < 35; i++) {
+    const cell = document.createElement('div');
+    const dow = i % 7;
+    if (i < startDay || d > 30) {
+      cell.className = 'mock-cell empty';
+    } else {
+      const info = tagMap[d];
+      if (info && info.today) {
+        cell.className = 'mock-cell today';
+        cell.textContent = d;
+      } else if (info && info.color) {
+        cell.className = 'mock-cell has-tag';
+        cell.style.background = `linear-gradient(160deg, ${info.color}dd, ${info.color})`;
+        cell.style.borderColor = info.color;
+        cell.innerHTML = `<span class="cell-num">${d}</span><span class="cell-tag">${info.name.slice(0,2)}</span>`;
+      } else {
+        const cls = dow===0 ? ' sun' : dow===6 ? ' sat' : '';
+        cell.className = 'mock-cell' + cls;
+        cell.textContent = d;
+      }
+      d++;
+    }
+    grid.appendChild(cell);
+  }
+
+  // ── タブ切り替え ──
+  function switchTab(idx) {
+    document.querySelectorAll('.mock-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+    document.querySelectorAll('.mock-tab-content').forEach((c,i) => c.classList.toggle('active', i===idx));
+  }
+</script>
+</body>
+</html>
